@@ -13,7 +13,9 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.85.2") // eğri eklemek için
 }
+
 
 tasks.test {
     useJUnitPlatform()

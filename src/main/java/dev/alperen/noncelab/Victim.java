@@ -26,6 +26,7 @@ public class Victim {
         } while (x.signum() == 0 || x.compareTo(n) >= 0);
         return x;
     }
+
     static BigInteger hash(String msg, BigInteger n) throws Exception {
         MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
         byte[] digest = sha256.digest(msg.getBytes(StandardCharsets.UTF_8));
@@ -59,13 +60,12 @@ public class Victim {
 
         for (int i = 0; i < messages.size(); i++) {
             String message = messages.get(i);
-
             BigInteger z = hash(message, n);
             BigInteger sig = z.add(r.multiply(s)).multiply(kInv).mod(n);
 
             String fileName = "transaction" + (i + 1) + ".json";
             writeJson(fileName, new Transaction(message, px,
-                    z.toString(16), r.toString(16), sig.toString(16)));
+                    z.toString(16), k.toString(16), r.toString(16), sig.toString(16), s.toString(16)));
             System.out.println(fileName + " yazildi");
         }
     }

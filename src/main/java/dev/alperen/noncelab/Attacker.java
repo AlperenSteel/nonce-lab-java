@@ -43,11 +43,21 @@ import org.bouncycastle.math.ec.ECPoint;
             BigInteger denominatorInverse = denominator.modInverse(n);   // 1 / denominator
 
             BigInteger k = numerator.multiply(denominatorInverse).mod(n);
+            System.out.println("k = " + k.toString(16));
 
             // verify: (k * G).x must equal r
             ECPoint R = g.multiply(k).normalize();
-            
+
             BigInteger computedR = R.getAffineXCoord().toBigInteger().mod(n);
+            BigInteger sTemp = k.multiply(sig1).mod(n);
+            BigInteger rInv = r1.modInverse(n);
+            BigInteger s = sTemp.subtract(z1).multiply(rInv).mod(n);
             System.out.println("\nIs k correct? \n" + computedR.equals(r1));
+            System.out.println("s = " + s.toString(16));
+
+            BigInteger kInv = k.modInverse(n);
+            BigInteger Attacksign = z1.add(r1.multiply(s)).multiply(kInv).mod(n);
+
+            System.out.println("AttackSign = " + Attacksign.toString(16));
         }
     }

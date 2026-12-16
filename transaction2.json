@@ -1,0 +1,7 @@
+{
+  "message": "transfer 10 BTC to Bob",
+  "publicKey_x": "bd90ccc7bb9d0df88de6584e0bc79d2c55bfdb1ad45c54affe10d933dc3edfa8",
+  "z": "4ae3096228157b9deefda7a5d096f27b70cd4ac157546ef63b9ecac374d93cdb",
+  "r": "1ca36b861b872b8e0c2f89737e7fa3da2563ff50f7a81cc8bbece67ecf2e5a1a",
+  "sig": "b29f036a02e68f1f489b52fb5d9a20c122ab51bbe2dc5d656d3e5f4701fd8dd6"
+}

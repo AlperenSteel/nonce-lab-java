@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nonce Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="victim">
+
+<header class="bar">
+  <h1>Aynı nonce, iki imza</h1>
+  <fieldset class="victims">
+    <legend>Kurbanın imzalama yöntemi</legend>
+    <label><input type="radio" name="victim" value="manual" checked><span>Elle yazılmış ECDSA</span></label>
+    <label><input type="radio" name="victim" value="library"><span>BouncyCastle</span></label>
+  </fieldset>
+  <button type="button" id="restart" class="quiet">Yeni anahtarla baştan</button>
+</header>
+
+<main>
+  <section class="victim" aria-labelledby="victim-title">
+    <div class="side">
+      <h2 id="victim-title">Kurban</h2>
+      <div class="secret var-s" data-from="1">
+        <p class="name"><b>s</b> gizli anahtar</p>
+        <div class="slip">
+          <p class="hex" data-hex="s"></p>
+          <div class="cover" data-from="1" data-to="10"><span>gizli</span></div>
+        </div>
+      </div>
+      <div class="secret var-k" data-from="2">
+        <p class="name"><b>k</b> nonce</p>
+        <div class="slip">
+          <p class="hex" data-hex="k"></p>
+          <div class="cover" data-from="1" data-to="8"><span>gizli</span></div>
+        </div>
+        <p class="note" id="bug-note"></p>
+      </div>
+    </div>
+
+    <div class="desk">
+      <div class="public-key" data-from="1" data-to="1">
+        <p class="big"><b class="var-s">s</b> · G = public key</p>
+        <p class="hex" data-hex="publicKey"></p>
+        <p>Bu hesap tek yönlüdür. Public key'e bakarak s bulunamaz.</p>
+      </div>
+
+      <div class="cheques">
+        <article class="cheque" data-from="2" id="cheque-1"></article>
+        <article class="cheque" data-from="3" id="cheque-2"></article>
+      </div>
+      <div class="recipes">
+        <div class="recipe">
+          <p data-from="2" style="--d:.4s">hash<sub>1</sub> = SHA-256(mesaj)</p>
+          <p data-from="2" style="--d:1s"><b class="var-r">r<sub>1</sub></b> = (<b class="var-k">k</b> · G)'nin x koordinatı</p>
+          <p data-from="2" style="--d:2s">sig<sub>1</sub> = (hash<sub>1</sub> + <b class="var-r">r<sub>1</sub></b> · <b class="var-s">s</b>) / <b class="var-k">k</b></p>
+        </div>
+        <div class="recipe">
+          <p data-from="3" style="--d:.4s">hash<sub>2</sub> = SHA-256(mesaj)</p>
+          <p data-from="3" style="--d:1s"><b class="var-r">r<sub>2</sub></b> = (<b class="var-k">k</b> · G)'nin x koordinatı, yani yine r<sub>1</sub></p>
+          <p data-from="3" style="--d:2s">sig<sub>2</sub> = (hash<sub>2</sub> + <b class="var-r">r<sub>2</sub></b> · <b class="var-s">s</b>) / <b class="var-k">k</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="attacker" aria-labelledby="attacker-title">
+    <div class="side">
+      <h2 id="attacker-title">Saldırgan</h2>
+      <p class="idle" data-from="0" data-to="3">Yalnızca mesajları, imzaları ve public key'i görür.</p>
+      <div class="findings" data-from="4">
+        <div class="secret var-s">
+          <p class="name"><b>s</b> gizli anahtar</p>
+          <div class="slip">
+            <p class="unknown" data-from="4" data-to="10">bilinmiyor</p>
+            <p class="hex" data-hex="foundS" data-from="11" style="--d:3.2s"></p>
+          </div>
+        </div>
+        <div class="secret var-k">
+          <p class="name"><b>k</b> nonce</p>
+          <div class="slip">
+            <p class="unknown" data-from="4" data-to="8">bilinmiyor</p>
+            <p class="hex" data-hex="foundK" data-from="9" style="--d:3.2s"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bench">
+      <div class="scene compare" data-from="4" data-to="4">
+        <div class="overlay">
+          <div class="lay lay-1" id="overlay-1"></div>
+          <div class="lay lay-2" id="overlay-2"></div>
+        </div>
+        <div class="rows" data-from="4" style="--d:1.8s">
+          <p><span>r<sub>1</sub></span><span class="hex one-line" data-hex="r1"></span></p>
+          <p><span>r<sub>2</sub></span><span class="hex one-line" data-hex="r2"></span></p>
+          <p class="verdict" data-from="4" style="--d:2.5s">r<sub>1</sub> = r<sub>2</sub>, demek ki k iki kez kullanılmış</p>
+        </div>
+      </div>
+
+      <div class="scene derivation" id="derive-difference" data-from="5" data-to="7"></div>
+      <div class="scene derivation" id="derive-k" data-from="8" data-to="9"></div>
+      <div class="scene derivation" id="derive-s" data-from="10" data-to="11"></div>
+
+      <div class="scene key" data-from="12" data-to="12">
+        <div class="rows">
+          <p><span>bulunan <b class="var-s">s</b> · G</span><span class="hex one-line" data-hex="publicKey"></span></p>
+          <p data-from="12" style="--d:.8s"><span>kurbanın public key'i</span><span class="hex one-line" data-hex="publicKey"></span></p>
+          <p class="verdict" id="key-verdict" data-from="12" style="--d:1.6s"></p>
+        </div>
+      </div>
+
+      <div class="scene forge" data-from="13">
+        <article class="cheque" id="cheque-forged"></article>
+        <div class="check" data-from="13" style="--d:2s">
+          <p class="stamp" id="stamp"></p>
+          <p id="forge-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="log" aria-labelledby="log-title">
+    <h2 id="log-title">Transaction'lar</h2>
+    <p>Herkese açık bilgiler. k ve s burada yok.</p>
+    <dl class="fields">
+      <div data-from="1" data-use="1 12"><dt>Kurbanın public key'i</dt><dd class="hex" data-hex="publicKey"></dd></div>
+    </dl>
+    <article class="entry" id="log-1" data-from="2" style="--d:2.4s"></article>
+    <article class="entry" id="log-2" data-from="3" style="--d:2.4s"></article>
+    <article class="entry" id="log-forged" data-from="13" style="--d:2.4s"></article>
+  </aside>
+</main>
+
+<footer class="bar">
+  <div class="caption" aria-live="polite">
+    <p id="caption-title"></p>
+    <p id="caption-text"></p>
+  </div>
+  <nav aria-label="Adımlar">
+    <ol id="steps"></ol>
+    <div class="controls">
+      <button type="button" id="play" class="quiet">Otomatik oynat</button>
+      <button type="button" id="prev" class="quiet">Geri</button>
+      <button type="button" id="next">İleri</button>
+    </div>
+  </nav>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

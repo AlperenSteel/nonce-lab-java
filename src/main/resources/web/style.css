@@ -1,0 +1,347 @@
+/* The look comes from security printing: cheques, guilloche rosettes, scratch-off panels.
+   The victim works on paper, the attacker on the dark printing plate.
+   Three colours carry meaning everywhere: k is red, s is gold, r is violet. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("fonts/martian-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+}
+
+:root {
+  --paper: #dfeae5;
+  --sheet: #f6fbf8;
+  --ink: #12392f;
+  --plate: #261848;
+  --chalk: #ece7fa;
+  --k: #bf1f31;
+  --s: #8a5a00;
+  --r: #5b39a6;
+  --valid: #0b6b4c;
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  /* Sizes follow the window, so every step fits without scrolling, up to an ordinary website scale. */
+  font-size: min(.8vw, 1.42vh, 14px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 400 1.2rem/1.4 "Archivo", system-ui, sans-serif;
+}
+
+h1, h2 { font-stretch: 125%; font-weight: 650; line-height: 1.15; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; font-weight: 650; line-height: 1.3; }
+sub { font-size: .62em; line-height: 0; }
+
+.var-k { color: var(--k); }
+.var-s { color: var(--s); }
+.var-r { color: var(--r); }
+.hex {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-stretch: 75%;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.one-line { white-space: nowrap; }
+
+/* ---------- Showing and hiding by step ---------- */
+
+[data-from] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s, visibility .35s, transform .7s var(--ease), clip-path .9s var(--ease);
+}
+[data-from].on {
+  opacity: 1;
+  visibility: visible;
+}
+[data-from].on.timed { transition-delay: var(--d, 0s); }
+
+/* ---------- Header and footer ---------- */
+
+.bar { display: flex; align-items: center; gap: 2rem; padding: .8rem 2.4rem; }
+header h1 { margin-right: auto; }
+
+.victims { display: flex; border: 0; padding: 0; }
+.victims legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.victims label { cursor: pointer; }
+.victims input { position: absolute; opacity: 0; }
+.victims span {
+  display: block;
+  padding: .45rem 1.1rem;
+  font-size: 1.1rem;
+  border: .12rem solid var(--ink);
+}
+.victims label:first-of-type span { border-radius: .4rem 0 0 .4rem; border-right: 0; }
+.victims label:last-of-type span { border-radius: 0 .4rem .4rem 0; }
+.victims input:checked + span { background: var(--ink); color: var(--sheet); }
+
+button {
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: .5rem 1.3rem;
+  border: .12rem solid var(--ink);
+  border-radius: .4rem;
+  background: var(--ink);
+  color: var(--sheet);
+  cursor: pointer;
+}
+button.quiet { background: none; color: var(--ink); font-weight: 450; }
+button:disabled { opacity: .35; cursor: default; }
+:is(button, .victims span):hover:not(:disabled) { box-shadow: inset 0 0 0 .12rem currentColor; }
+button:focus-visible, .victims input:focus-visible + span { outline: .22rem solid var(--r); outline-offset: .2rem; }
+
+footer { justify-content: space-between; min-height: 7.4rem; }
+#caption-title { font-size: 1.75rem; font-weight: 650; line-height: 1.2; }
+#caption-text { font-size: 1.25rem; margin-top: .2rem; }
+nav { display: grid; gap: .9rem; justify-items: end; flex: none; }
+.controls { display: flex; gap: .7rem; }
+#steps { display: flex; gap: .4rem; list-style: none; padding: 0; width: 100%; }
+#steps li { flex: 1; }
+#steps button { display: block; width: 100%; height: 1.4rem; padding: 0; border: 0; background: none; border-radius: .2rem; }
+#steps button::before {
+  content: "";
+  display: block;
+  height: .45rem;
+  border-radius: .2rem;
+  background: var(--ink);
+  opacity: .2;
+  transition: opacity .3s;
+}
+#steps button.done::before { opacity: 1; }
+#steps button:hover { box-shadow: none; }
+#steps button:hover::before { opacity: .6; }
+
+/* ---------- The two worlds ---------- */
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 27rem; grid-template-rows: 37fr 21fr; min-height: 0; transition: grid-template-rows .9s var(--ease); }
+[data-phase="attack"] main { grid-template-rows: 25fr 33fr; }
+
+main > section {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: 2.4rem;
+  padding: 2rem 2.4rem;
+  min-height: 0;
+  overflow: hidden;
+}
+.victim { background: var(--paper); }
+.attacker {
+  --k: #ff8a8f;
+  --s: #f6c65b;
+  --r: #bca6ff;
+  background: var(--plate);
+  color: var(--chalk);
+}
+
+.secret { margin-top: 1rem; }
+.name { font-size: 1.1rem; }
+.name b { font-size: 1.5rem; line-height: 1; margin-right: .3rem; }
+.slip { position: relative; margin-top: .3rem; height: 3.8rem; padding: .4rem .7rem; border-radius: .3rem; background: var(--sheet); }
+.slip .hex { font-size: .92rem; }
+.attacker .slip { background: #3a2a63; }
+.note { margin-top: .6rem; font-size: 1.15rem; line-height: 1.3; font-weight: 550; }
+[data-phase="attack"] .note { display: none; }
+
+/* Scratch-off panel over the victim's secrets. It wipes away when the attacker finds the value. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / .16) 0 .1rem, transparent .1rem .5rem),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / .16) 0 .1rem, transparent .1rem .5rem),
+    currentColor;
+  clip-path: inset(0 0 0 100%);
+}
+.cover.on { clip-path: inset(0); }
+.cover:not(.on) { opacity: 1; transition-delay: 3.2s; }
+.cover span { color: var(--sheet); font-size: 1.15rem; font-weight: 600; }
+body:not([data-phase="attack"]) .cover { transition: none; }
+
+.idle { font-size: 1.15rem; line-height: 1.3; margin-top: .4rem; position: absolute; white-space: nowrap; }
+.unknown { position: absolute; font-size: 1.2rem; line-height: 3rem; opacity: 0; }
+.unknown.on { opacity: .75; }
+.slip .hex[data-from] { clip-path: inset(0 100% 0 0); }
+.slip .hex[data-from].on { clip-path: inset(0); }
+
+/* ---------- Victim's desk ---------- */
+
+.desk { position: relative; min-width: 0; }
+.public-key { position: absolute; inset: 0; display: grid; align-content: center; gap: .8rem; font-size: 1.25rem; }
+.public-key .big { font-size: 2.8rem; font-stretch: 112%; line-height: 1.1; }
+
+.cheques { display: flex; gap: 2rem; font-size: 1.16rem; }
+
+/* Everything inside a cheque is in em, so the whole cheque scales with its font size. */
+.cheque {
+  --r: #5b39a6; /* the paper violet, also on the attacker's dark bench */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12.4em;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 27em;
+  height: 17em;
+  padding: 1em 1em .9em 1.4em;
+  border-radius: .5em;
+  background: var(--sheet);
+  color: var(--ink);
+  transform: translateY(2.5rem);
+}
+.cheque.on, .scene.on .cheque { transform: none; }
+.words { display: flex; flex-direction: column; min-width: 0; }
+.message { grid-column: 1 / -1; font-size: 1.25em; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.cheque dl { margin-top: .7em; }
+.cheque dl div { display: flex; align-items: baseline; gap: .5em; }
+.cheque dt { width: 2.6em; }
+.cheque dd { margin: 0; font-size: .84em; line-height: 1.75; white-space: nowrap; }
+.cheque dl div.var-r { font-weight: 650; }
+.scribble { width: 11.8em; margin-top: auto; border-bottom: .1em solid rgb(18 57 47 / .35); }
+.scribble path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rosette { display: block; width: 100%; align-self: center; }
+.rosette path { fill: none; stroke: var(--r); stroke-width: 1.1; }
+
+/* Pen strokes draw themselves when their cheque appears. */
+.cheque path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cheque.on path, .scene.on .cheque path { stroke-dashoffset: 0; }
+.cheque.on .rosette path, .scene.on .cheque .rosette path { transition: stroke-dashoffset 1.3s ease-in-out calc(.5s + var(--p)); }
+.cheque.on .scribble path, .scene.on .cheque .scribble path { transition: stroke-dashoffset 1.5s ease-in-out 1.8s; }
+
+.recipes { display: flex; gap: 2rem; margin-top: 1.4rem; }
+.recipe { width: 31.3rem; padding-left: 1.6rem; font-size: 1.4rem; line-height: 1.7; white-space: nowrap; }
+.recipe p:last-child { font-size: 1.65rem; }
+[data-phase="attack"] .recipe p { opacity: 0; visibility: hidden; transition-delay: 0s; }
+
+/* ---------- Attacker's bench ---------- */
+
+.attacker .side { position: relative; }
+.bench { position: relative; min-width: 0; }
+.scene { position: absolute; inset: 0; display: flex; align-items: center; gap: 3rem; }
+.rows { display: grid; gap: .5rem; min-width: 0; }
+.rows p:not(.verdict) { display: grid; gap: .1rem; }
+.rows .hex { font-size: 1.05rem; color: var(--chalk); }
+.verdict { font-size: 1.4rem; font-weight: 650; line-height: 1.25; margin-top: .8rem; }
+
+.overlay { position: relative; flex: none; width: 17rem; height: 17rem; }
+.lay { position: absolute; inset: 0; transition: transform 1.7s cubic-bezier(.6, 0, .2, 1) .3s; }
+.lay-1 { transform: translate(-4rem, -19rem) scale(.6); }
+.lay-2 { transform: translate(26rem, -19rem) scale(.6); }
+.scene.on .lay { transform: none; }
+.compare .rows .hex { color: var(--r); }
+
+/* Each transformation is a line: the equation, starting at the same left edge, and what was done to get it. */
+.lines { display: grid; gap: .3rem; width: 100%; }
+.line { display: grid; grid-template-columns: 44rem minmax(0, 1fr); align-items: center; gap: 1.5rem; transition: opacity .4s; }
+.line.past { opacity: .55; }
+.line.gap { margin-top: 1rem; }
+.equation { display: flex; align-items: center; gap: .4em; font-size: 1.75rem; line-height: 1.75; white-space: nowrap; }
+.equation small { font-size: 1.05rem; opacity: .75; margin-left: .5rem; }
+.equation .hex { font-size: 1.15rem; }
+.equation .one-line { font-size: 1.02rem; }
+.symbol { display: inline-block; }
+.symbol:is(.var-k, .var-s, .var-r) { font-weight: 700; }
+.why { font-size: 1.15rem; line-height: 1.3; padding-left: 1rem; border-left: .15rem solid rgb(236 231 250 / .35); }
+.ghost { position: absolute; z-index: 1; line-height: 1.75; white-space: nowrap; pointer-events: none; }
+.cancel { position: relative; }
+.cancel i { position: absolute; left: 0; right: -.15em; top: 52%; height: .12em; background: var(--chalk); clip-path: inset(0 100% 0 0); }
+.cancel i.on { clip-path: inset(0); }
+.rule { width: 44rem; height: .12rem; background: var(--chalk); margin: .4rem 0; clip-path: inset(0 100% 0 0); }
+.rule.on { clip-path: inset(0); }
+.frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.55; }
+.frac > :first-child { border-bottom: .12rem solid; padding: 0 .3em; }
+
+.forge .cheque { font-size: 1.16rem; flex: none; }
+.check { font-size: 1.2rem; line-height: 1.35; }
+.check > p + p { margin-top: 1.6rem; }
+.stamp {
+  display: inline-block;
+  padding: .5rem 1.6rem;
+  border: .3rem double currentColor;
+  border-radius: .6rem;
+  color: #8fe3c0;
+  font-size: 2rem;
+  font-weight: 750;
+  font-stretch: 115%;
+  white-space: nowrap;
+  transform: rotate(-4deg) scale(1.5);
+  transition: transform .35s cubic-bezier(.5, 0, .9, .6);
+}
+.check.on .stamp { transform: rotate(-4deg); transition-delay: 2s; }
+
+/* ---------- Public list of transactions ---------- */
+
+.log { grid-column: 2; grid-row: 1 / 3; padding: 2rem 2rem 1rem; overflow-y: auto; }
+.log > p { font-size: 1.1rem; line-height: 1.35; margin-top: .3rem; }
+.entry { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid rgb(18 57 47 / .22); }
+.entry-message { font-size: 1.1rem; }
+.fields { margin: .5rem -.6rem 0; }
+.fields div { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); padding: .25rem .6rem; border-radius: .3rem; transition: background-color .4s, opacity .35s, visibility .35s; }
+.log > .fields div { grid-template-columns: minmax(0, 1fr); }
+.fields dt { font-size: 1.05rem; }
+.fields dd { margin: 0; font-size: .86rem; }
+.field-r { color: var(--r); }
+.fields .used { background: #d3e5dc; }
+
+/* ---------- Phones and narrow windows: a normal scrolling page ---------- */
+
+@media (max-width: 760px) {
+  :root { font-size: 11px; }
+  body { height: auto; overflow: visible; display: block; }
+  .bar { flex-wrap: wrap; gap: 1rem; padding: 1rem 1.6rem; }
+  main, [data-phase="attack"] main { display: block; }
+  main > section { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding: 1.6rem; }
+  .cheques { flex-direction: column; font-size: min(1.1rem, 3.3vw); }
+  .recipes { flex-direction: column; margin-top: 1.6rem; }
+  .recipe { width: auto; padding-left: 0; }
+  [data-phase="attack"] .recipes { display: none; }
+  .public-key .big { font-size: 2.8rem; }
+  .bench { min-height: 36rem; }
+  [data-phase="victim"] .bench, [data-phase="victim"] .findings { display: none; }
+  .idle { position: static; white-space: normal; }
+  .idle:not(.on) { display: none; }
+  .scene { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1.6rem; }
+  .overlay { width: 14rem; height: 14rem; }
+  .one-line { white-space: normal; }
+  .line { grid-template-columns: minmax(0, 1fr); gap: .2rem; margin-bottom: .6rem; }
+  .why { grid-row: 1; }
+  .equation { font-size: 1.3rem; padding-left: 1.15rem; }
+  .equation > :last-child { min-width: 0; }
+  .equation .hex { font-size: 1rem; }
+  .equation small { display: none; } /* no room; the caption says it */
+  .rule { width: 100%; }
+  .forge .cheque { font-size: min(1.1rem, 3.3vw); }
+  .log { overflow: visible; }
+  footer { position: sticky; bottom: 0; background: var(--sheet); }
+  nav { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; }
+}

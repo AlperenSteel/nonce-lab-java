@@ -17,7 +17,7 @@ import static dev.alperen.noncelab.Secp256k1.ORDER;
  */
 public class Attacker {
 
-    private static final String FORGED_MESSAGE = "transfer 100 BTC to Attacker";
+    static final String FORGED_MESSAGE = "transfer 100 BTC to Attacker";
 
     public static void main(String[] args) throws IOException {
         Transaction first = TransactionFiles.read(TransactionFiles.fileName(1));
@@ -62,7 +62,7 @@ public class Attacker {
      * Both signatures share k, so subtracting one signing formula from the other gives:
      * k = (z1 - z2) / (sig1 - sig2) mod n
      */
-    private static BigInteger recoverNonce(Transaction first, Transaction second) {
+    static BigInteger recoverNonce(Transaction first, Transaction second) {
         BigInteger hashDifference = parseHex(first.z()).subtract(parseHex(second.z()));
         BigInteger signatureDifference = parseHex(first.sig()).subtract(parseHex(second.sig()));
         return hashDifference.multiply(signatureDifference.modInverse(ORDER)).mod(ORDER);
@@ -72,7 +72,7 @@ public class Attacker {
      * Once k is known, the signing formula sig = (z + r * s) / k can be solved for the private key:
      * s = (sig * k - z) / r mod n
      */
-    private static BigInteger recoverPrivateKey(Transaction transaction, BigInteger k) {
+    static BigInteger recoverPrivateKey(Transaction transaction, BigInteger k) {
         BigInteger z = parseHex(transaction.z());
         BigInteger r = parseHex(transaction.r());
         BigInteger sig = parseHex(transaction.sig());
@@ -82,19 +82,19 @@ public class Attacker {
     /**
      * Signs with BouncyCastle's normal ECDSA signer, which picks a fresh random nonce.
      */
-    private static BigInteger[] sign(byte[] hash, BigInteger privateKey) {
+    static BigInteger[] sign(byte[] hash, BigInteger privateKey) {
         ECDSASigner signer = new ECDSASigner();
         signer.init(true, new ECPrivateKeyParameters(privateKey, Secp256k1.DOMAIN));
         return signer.generateSignature(hash);
     }
 
-    private static boolean verify(byte[] hash, BigInteger[] signature, ECPoint publicKey) {
+    static boolean verify(byte[] hash, BigInteger[] signature, ECPoint publicKey) {
         ECDSASigner verifier = new ECDSASigner();
         verifier.init(false, new ECPublicKeyParameters(publicKey, Secp256k1.DOMAIN));
         return verifier.verifySignature(hash, signature[0], signature[1]);
     }
 
-    private static BigInteger parseHex(String hex) {
+    static BigInteger parseHex(String hex) {
         return new BigInteger(hex, 16);
     }
 

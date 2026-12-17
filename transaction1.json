@@ -1,6 +1,6 @@
 {
   "message": "transfer 1 BTC to Alperen",
-  "publicKey_x": "f7a2d7fb13c13038f9d9d2adf0e939a8f40ae098c6c88e5dc6d692bf288464f0",
+  "publicKeyX": "f7a2d7fb13c13038f9d9d2adf0e939a8f40ae098c6c88e5dc6d692bf288464f0",
   "z": "e6cbf7d389a870390cf22002d84daeac45dcc4e8d16990202c6083015cc4df3c",
   "k": "7f0bdf1eb1dd5cfbc1ed80376a5ccc3524ca8da89f5709404d7e96a5f9251e99",
   "r": "16ca43792b49f249c3671cb899ae0424eb149a4470b47dd6b9ed986cde2156fe",

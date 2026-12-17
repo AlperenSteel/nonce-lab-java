@@ -15,9 +15,11 @@ public class ReusedNonceGenerator implements DSAKCalculator {
 
     @Override
     public void init(BigInteger n, SecureRandom random) {
-        // Bilerek yaptım, hata.
+        // KASITLI HATA: k yalnızca ilk çağrıda üretiliyor, tüm imzalar aynı nonce'u kullanıyor
         if (k == null) {
-            k = Victim.randomScalar(n);
+            do {
+                k = new BigInteger(n.bitLength(), random);
+            } while (k.signum() == 0 || k.compareTo(n) >= 0);
         }
     }
 

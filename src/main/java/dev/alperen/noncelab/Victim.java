@@ -1,18 +1,18 @@
 package dev.alperen.noncelab;
-import java.security.SecureRandom;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.crypto.ec.CustomNamedCurves;
 import org.bouncycastle.math.ec.ECPoint;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import java.math.BigInteger;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.List;
 
 public class Victim {
@@ -35,7 +35,7 @@ public class Victim {
 
     static void writeJson(String fileName, Transaction tx) throws Exception {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        Files.writeString(Path.of(fileName), gson.toJson(tx));
+        Files.writeString(Path.of(fileName), gson.toJson(tx) + "\n");
     }
 
     public static void main(String[] args) throws Exception {
@@ -66,7 +66,7 @@ public class Victim {
             String fileName = "transaction" + (i + 1) + ".json";
             writeJson(fileName, new Transaction(message, px,
                     z.toString(16), k.toString(16), r.toString(16), sig.toString(16), s.toString(16)));
-            System.out.println(fileName + " yazildi");
+            System.out.println(fileName + " yazıldı");
         }
     }
 }

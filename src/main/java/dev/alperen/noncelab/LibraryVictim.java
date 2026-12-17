@@ -6,6 +6,7 @@ import org.bouncycastle.crypto.ec.CustomNamedCurves;
 import org.bouncycastle.crypto.generators.ECKeyPairGenerator;
 import org.bouncycastle.crypto.params.ECDomainParameters;
 import org.bouncycastle.crypto.params.ECKeyGenerationParameters;
+import org.bouncycastle.crypto.params.ECPrivateKeyParameters;
 import org.bouncycastle.crypto.params.ECPublicKeyParameters;
 import org.bouncycastle.crypto.signers.ECDSASigner;
 
@@ -33,10 +34,10 @@ public class LibraryVictim {
 
         ECPublicKeyParameters publicKey = (ECPublicKeyParameters) keyPair.getPublic();
         String px = publicKey.getQ().normalize().getAffineXCoord().toBigInteger().toString(16);
+        BigInteger s = ((ECPrivateKeyParameters) keyPair.getPrivate()).getD();   // private key
 
-        ReusedNonceGenerator reusedNonceGenerator = new ReusedNonceGenerator();
-        BigInteger k = reusedNonceGenerator.nextK();
         // 2. create the signer with our broken nonce source
+        ReusedNonceGenerator reusedNonceGenerator = new ReusedNonceGenerator();
         ECDSASigner signer = new ECDSASigner(reusedNonceGenerator);
         signer.init(true, keyPair.getPrivate());
 
@@ -55,11 +56,13 @@ public class LibraryVictim {
             BigInteger[] signature = signer.generateSignature(digest);
             BigInteger r = signature[0];
             BigInteger sig = signature[1];
+            // k, generator ancak generateSignature içinde init edildikten sonra dolu olur
+            BigInteger k = reusedNonceGenerator.nextK();
 
             String fileName = "transaction" + (i + 1) + ".json";
             Victim.writeJson(fileName, new Transaction(message, px,
-                    z.toString(16), k.toString(), r.toString(16), sig.toString(16), keyPair.getPrivate().toString()));
-            System.out.println(fileName + " written");
+                    z.toString(16), k.toString(16), r.toString(16), sig.toString(16), s.toString(16)));
+            System.out.println(fileName + " yazıldı");
         }
     }
 }
